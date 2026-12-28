@@ -1,0 +1,27 @@
+# 环境变量与密钥（绝不能提交到仓库）
+.env
+backend/.env
+
+# 运行时上传文件与临时数据
+.run/
+backend/.run/
+data/
+
+# 编译产物与测试缓存
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+
+# 编辑器个人目录
+.idea/
+.vscode/
