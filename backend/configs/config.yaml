@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+database:
+  host: localhost
+  port: 3307
+  user: root
+  password: "123456"
+  dbname: feed_video
+
+redis:
+  host: localhost
+  port: 6379
+  password: "123456"
+  db: 1
+
+rabbitmq:
+  host: localhost
+  port: 5672
+  username: admin
+  password: password123
+  vhost: /feed_video
+
+observability:
+  pprof:
+    enabled: true
+    api_addr: localhost:16060
+    worker_addr: localhost:16061
