@@ -9,7 +9,7 @@ import (
 
 // 业务层通用的“哨兵错误”，方便 service 返回、handler 统一翻译成 HTTP 状态码
 var (
-	ErrUnauthorired = errors.New("unauthrized")
+	ErrUnauthorized = errors.New("unauthrized")
 	ErrValidation   = errors.New("validation error")
 )
 
@@ -19,7 +19,7 @@ func ClassifyHTTPStatus(err error) int {
 	switch {
 	case err == nil:
 		return http.StatusOK
-	case errors.Is(err, ErrUnauthorired):
+	case errors.Is(err, ErrUnauthorized):
 		return http.StatusUnauthorized // 401 未登录 / 没权限
 	case errors.Is(err, ErrValidation):
 		return http.StatusBadRequest // 400 参数不对
