@@ -35,3 +35,35 @@ func (h *AccountHandler) CreateAccount(c *gin.Context) {
 	// 3. 返回成功响应
 	c.JSON(200, gin.H{"message": "account created"})
 }
+
+// FindByID 处理 POST /account/findByID 请求
+func (h *AccountHandler) FindByID(c *gin.Context) {
+	var req FindByIDRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	account, err := h.accountService.FindByID(c.Request.Context(), req.ID)
+	if err != nil {
+		// 先忠实复刻原项目行为：record not found 等错误返回 500
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	// 返回 Account 时，Password / Token / RefreshToken 会被 json:"-" 自动隐藏
+	c.JSON(200, account)
+}
+
+// FindByUsername 处理 POST /account/findByUsername 请求
+func (h *AccountHandler) FindByUsername(c *gin.Context) {
+	var req FindByUsernameRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	account, err := h.accountService.FindByUsername(c.Request.Context(), req.Username)
+	if err != nil {
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(200, account)
+}

@@ -16,3 +16,13 @@ type CreateAccountRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
 }
+
+// FindByIDRequest 是 POST /account/findByID 收到的 JSON 请求体
+type FindByIDRequest struct {
+	ID uint `json:"id"`
+}
+
+// FindByUsernameRequest 是 POST /account/findByUsername 收到的 JSON 请求体
+type FindByUsernameRequest struct {
+	Username string `json:"username"`
+}

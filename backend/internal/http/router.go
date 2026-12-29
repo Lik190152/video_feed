@@ -29,6 +29,8 @@ func SetRouter(db *gorm.DB) *gin.Engine {
 	accountGroup := r.Group("/account")
 	{
 		accountGroup.POST("/register", accountHandler.CreateAccount)
+		accountGroup.POST("/findByID", accountHandler.FindByID)
+		accountGroup.POST("/findByUsername", accountHandler.FindByUsername)
 	}
 	return r
 }

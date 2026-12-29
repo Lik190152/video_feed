@@ -27,3 +27,13 @@ func (as *AccountService) CreateAccount(ctx context.Context, account *Account) e
 	account.Password = string(passwordHash)
 	return as.accountRepository.CreateAccount(ctx, account)
 }
+
+// FindByID 按主键 id 查询账号，直接委托给 repo
+func (as *AccountService) FindByID(ctx context.Context, id uint) (*Account, error) {
+	return as.accountRepository.FindByID(ctx, id)
+}
+
+// FindByUsername 按用户名查询账号，直接委托给 repo
+func (as *AccountService) FindByUsername(ctx context.Context, username string) (*Account, error) {
+	return as.accountRepository.FindByUsername(ctx, username)
+}
