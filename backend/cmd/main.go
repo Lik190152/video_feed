@@ -2,6 +2,7 @@ package main
 
 import (
 	"feed_video/internal/config"
+	"feed_video/internal/db"
 	apphttp "feed_video/internal/http"
 	"log"
 	"os"
@@ -27,10 +28,18 @@ func main() {
 		log.Printf("Config load from file %s", configPath)
 	}
 
-	// 3. 初始化 Gin 路由并挂上心跳接口（和 M1.2 一样）
+	// 3. 连接 MySQL 数据库（必需依赖，连不上直接退出）
+	sqlDB, err := db.NewDB(cfg.Database)
+	if err != nil {
+		log.Fatalf("Failed to connect database: %v", err)
+	}
+	// defer 保证 main 退出前关闭数据库连接池
+	defer db.CloseDB(sqlDB)
+	log.Printf("Database connected: %s:%d/%s", cfg.Database.Host, cfg.Database.Port, cfg.Database.DBName)
+
+	// 4. 初始化 Gin 路由并挂上心跳接口
 	r := apphttp.SetRouter()
 
-	// 4. 用配置文件里读出来的端口号启动
 	log.Printf("Server is running on port %d", cfg.Server.Port)
 	if err := r.Run(":" + strconv.Itoa(cfg.Server.Port)); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
