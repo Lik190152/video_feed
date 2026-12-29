@@ -33,6 +33,10 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to connect database: %v", err)
 	}
+	// 自动建表/迁移表结构（失败就立刻退出，避免带着缺表的环境继续跑）
+	if err := db.AutoMigrate(sqlDB); err != nil {
+		log.Fatalf("Failed to auto migrate database: %v", err)
+	}
 	// defer 保证 main 退出前关闭数据库连接池
 	defer db.CloseDB(sqlDB)
 	log.Printf("Database connected: %s:%d/%s", cfg.Database.Host, cfg.Database.Port, cfg.Database.DBName)

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"feed_video/internal/account"
 	"feed_video/internal/config"
 	"fmt"
 
@@ -24,6 +25,10 @@ func NewDB(dbcfg config.DatabaseConfig) (*gorm.DB, error) {
 		return nil, err
 	}
 	return db, nil
+}
+
+func AutoMigrate(db *gorm.DB) error {
+	return db.AutoMigrate(&account.Account{})
 }
 
 // CloseDB 关闭底层 SQL 连接池，一般在 main 里配合 defer 使用
