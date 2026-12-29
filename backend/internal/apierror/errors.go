@@ -9,7 +9,7 @@ import (
 
 // 业务层通用的“哨兵错误”，方便 service 返回、handler 统一翻译成 HTTP 状态码
 var (
-	ErrUnauthorized = errors.New("unauthrized")
+	ErrUnauthorized = errors.New("unauthorized")
 	ErrValidation   = errors.New("validation error")
 )
 
