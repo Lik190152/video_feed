@@ -42,7 +42,7 @@ func main() {
 	log.Printf("Database connected: %s:%d/%s", cfg.Database.Host, cfg.Database.Port, cfg.Database.DBName)
 
 	// 4. 初始化 Gin 路由并挂上心跳接口
-	r := apphttp.SetRouter()
+	r := apphttp.SetRouter(sqlDB)
 
 	log.Printf("Server is running on port %d", cfg.Server.Port)
 	if err := r.Run(":" + strconv.Itoa(cfg.Server.Port)); err != nil {
