@@ -2,11 +2,10 @@ package main
 
 import (
 	"feed_video/internal/config"
+	apphttp "feed_video/internal/http"
 	"log"
 	"os"
 	"strconv"
-
-	"github.com/gin-gonic/gin"
 )
 
 func main() {
@@ -29,15 +28,7 @@ func main() {
 	}
 
 	// 3. 初始化 Gin 路由并挂上心跳接口（和 M1.2 一样）
-	r := gin.Default()
-
-	if err := r.SetTrustedProxies(nil); err != nil {
-		log.Printf("SetTrustedProxies failed: %v", err)
-	}
-
-	r.GET("/healthz", func(c *gin.Context) {
-		c.JSON(200, gin.H{"status": "ok"})
-	})
+	r := apphttp.SetRouter()
 
 	// 4. 用配置文件里读出来的端口号启动
 	log.Printf("Server is running on port %d", cfg.Server.Port)
