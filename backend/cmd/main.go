@@ -7,9 +7,15 @@ import (
 	"log"
 	"os"
 	"strconv"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	// 0. 加载当前工作目录（backend/）下的 .env 环境变量文件（如 JWT_SECRET）
+	if err := godotenv.Load(); err != nil {
+		log.Printf(".env not found; continuing")
+	}
 	// 1. 决定去哪找配置文件：优先看环境变量 CONFIG_PATH，没设就默认找 configs/config.yaml
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
