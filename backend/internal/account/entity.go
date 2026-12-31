@@ -26,3 +26,17 @@ type FindByIDRequest struct {
 type FindByUsernameRequest struct {
 	Username string `json:"username"`
 }
+
+// LoginRequest 是登录接口 POST /account/login 收到的 JSON 请求体
+type LoginRequest struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+// LoginResponse 是登录成功后返回给前端的 JSON 数据（字段名与原项目前端严格对齐）
+type LoginResponse struct {
+	Token        string `json:"token"`
+	RefreshToken string `json:"refresh_token"`
+	AccountID    uint   `json:"account_id"`
+	Username     string `json:"username"`
+}
