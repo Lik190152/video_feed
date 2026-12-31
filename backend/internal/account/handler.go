@@ -67,3 +67,29 @@ func (h *AccountHandler) FindByUsername(c *gin.Context) {
 	}
 	c.JSON(200, account)
 }
+
+// Login 处理 POST /account/login 请求
+func (h *AccountHandler) Login(c *gin.Context) {
+	var req LoginRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	account, err := h.accountService.FindByUsername(c.Request.Context(), req.Username)
+	if err != nil {
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	accessToken, refeshToken, err := h.accountService.Login(c.Request.Context(), req.Username, req.Password)
+	if err != nil {
+		// 忠实复刻原项目行为（R8）：密码错误返回 HTTP 500 及 bcrypt 错误原文（M5 记录为已知可优化项）
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(200, LoginResponse{
+		Token:        accessToken,
+		RefreshToken: refeshToken,
+		AccountID:    account.ID,
+		Username:     account.Username,
+	})
+}

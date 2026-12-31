@@ -41,3 +41,26 @@ func (ar *AccountRepository) FindByUsername(ctx context.Context, username string
 	}
 	return &account, nil
 }
+
+// Login 登录成功后，把当前生效的 token 和 refresh_token 写入该账号记录
+func (ar *AccountRepository) Login(ctx context.Context, id uint, token, refreshToken string) error {
+	if err := ar.db.WithContext(ctx).Model(&Account{}).Where("id = ?",
+		id).Updates(map[string]interface{}{
+		"token":         token,
+		"refresh_token": refreshToken,
+	}).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
+// Logout 登出时清空 token 和 refresh_token（必须用 map 传空字符串，避免 GORM 结构体零值不更新陷阱）
+func (ar *AccountRepository) Logout(ctx context.Context, id uint) error {
+	if err := ar.db.WithContext(ctx).Model(&Account{}).Where("id = ?", id).Updates(map[string]interface{}{
+		"token":         "",
+		"refresh_token": "",
+	}).Error; err != nil {
+		return err
+	}
+	return nil
+}

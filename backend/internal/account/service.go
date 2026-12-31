@@ -2,6 +2,7 @@ package account
 
 import (
 	"context"
+	"feed_video/internal/auth"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -36,4 +37,32 @@ func (as *AccountService) FindByID(ctx context.Context, id uint) (*Account, erro
 // FindByUsername 按用户名查询账号，直接委托给 repo
 func (as *AccountService) FindByUsername(ctx context.Context, username string) (*Account, error) {
 	return as.accountRepository.FindByUsername(ctx, username)
+}
+
+// Login 校验用户名与密码，通过后签发双 Token 并落库保存
+func (as *AccountService) Login(ctx context.Context, username, password string) (string, string, error) {
+	// 1. 查出账号记录（内含注册时存好的 bcrypt 密码哈希）
+	account, err := as.FindByUsername(ctx, username)
+	if err != nil {
+		return "", "", err
+	}
+	// 2. 校验密码：第 1 个参数是库里的密文，第 2 个参数是用户输入的明文
+	if err := bcrypt.CompareHashAndPassword([]byte(account.Password), []byte(password)); err != nil {
+		return "", "", err
+	}
+	// 3. 签发 15 分钟有效期的 JWT AccessToken
+	accessToken, err := auth.GenerateToken(account.ID, account.Username)
+	if err != nil {
+		return "", "", err
+	}
+	// 4. 生成 64 位随机十六进制 RefreshToken
+	refreshToken, err := auth.GenerateRefreshToken(account.ID)
+	if err != nil {
+		return "", "", err
+	}
+	// 5. 把双 Token 写入 MySQL（M8 阶段还会在这里同步写入 Redis 缓存
+	if err := as.accountRepository.Login(ctx, account.ID, accessToken, refreshToken); err != nil {
+		return "", "", err
+	}
+	return accessToken, refreshToken, nil
 }
