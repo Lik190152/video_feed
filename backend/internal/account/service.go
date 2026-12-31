@@ -66,3 +66,15 @@ func (as *AccountService) Login(ctx context.Context, username, password string) 
 	}
 	return accessToken, refreshToken, nil
 }
+
+// Logout 登出账号：清空数据库中保存的 token 与 refresh_token，使旧 token 立即失效
+func (as *AccountService) Logout(ctx context.Context, accountID uint) error {
+	account, err := as.FindByID(ctx, accountID)
+	if err != nil {
+		return err
+	}
+	if account.Token == "" {
+		return nil
+	}
+	return as.accountRepository.Logout(ctx, account.ID)
+}

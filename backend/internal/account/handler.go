@@ -1,6 +1,7 @@
 package account
 
 import (
+	"errors"
 	"feed_video/internal/apierror"
 
 	"github.com/gin-gonic/gin"
@@ -92,4 +93,31 @@ func (h *AccountHandler) Login(c *gin.Context) {
 		AccountID:    account.ID,
 		Username:     account.Username,
 	})
+}
+
+// Logout 处理 POST /account/logout 请求（受 JWTAuth 中间件保护）
+func (h *AccountHandler) Logout(c *gin.Context) {
+	accountID, err := getAccountID(c)
+	if err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.accountService.Logout(c.Request.Context(), accountID); err != nil {
+		c.JSON(500, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(200, gin.H{"message": "account logged out"})
+}
+
+// getAccountID 从 Gin 上下文读取 JWTAuth 存入的 accountID（避免导入 middleware/jwt 造成循环依赖）
+func getAccountID(c *gin.Context) (uint, error) {
+	value, exists := c.Get("accountID")
+	if !exists {
+		return 0, errors.New("accountID not found")
+	}
+	id, ok := value.(uint)
+	if !ok {
+		return 0, errors.New("accountID has invalid type")
+	}
+	return id, nil
 }
