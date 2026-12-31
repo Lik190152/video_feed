@@ -2,6 +2,7 @@ package http
 
 import (
 	"feed_video/internal/account"
+	"feed_video/internal/middleware/jwt"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -25,7 +26,7 @@ func SetRouter(db *gorm.DB) *gin.Engine {
 	accountRepository := account.NewAccountRepository(db)
 	accountService := account.NewAccountService(accountRepository)
 	accountHandler := account.NewAccountHandler(accountService)
-	// r.Group 给这组接口统一加上 /account 路径前缀
+	// 公开路由组：无需登录即可访问
 	accountGroup := r.Group("/account")
 	{
 		accountGroup.POST("/register", accountHandler.CreateAccount)
@@ -33,5 +34,13 @@ func SetRouter(db *gorm.DB) *gin.Engine {
 		accountGroup.POST("/findByID", accountHandler.FindByID)
 		accountGroup.POST("/findByUsername", accountHandler.FindByUsername)
 	}
+
+	// 受保护子路由组：继承 /account 前缀，挂载 JWTAuth 中间件（必须带有效 Token 才能进）
+	protectedAccountGroup := accountGroup.Group("")
+	protectedAccountGroup.Use(jwt.JWTAuth(accountRepository))
+	{
+		protectedAccountGroup.POST("/logout", accountHandler.Logout)
+	}
 	return r
+
 }
