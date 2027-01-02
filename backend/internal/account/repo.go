@@ -104,3 +104,8 @@ func (ar *AccountRepository) FindAll(ctx context.Context) ([]*Account, error) {
 	}
 	return accounts, nil
 }
+
+// UpdateFields 按字段字典局部更新指定账号（只更新 map 中包含的列）
+func (ar *AccountRepository) UpdateFields(ctx context.Context, id uint, updates map[string]interface{}) error {
+	return ar.db.WithContext(ctx).Model(&Account{}).Where("id = ?", id).Updates(updates).Error
+}

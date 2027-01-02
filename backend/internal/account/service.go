@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"feed_video/internal/auth"
+	"strings"
 
 	"github.com/go-sql-driver/mysql"
 	"golang.org/x/crypto/bcrypt"
@@ -160,4 +161,19 @@ func (as *AccountService) RefreshAccessToken(ctx context.Context, refreshToken s
 		}
 	}
 	return "", 0, "", errors.New("invalid refresh token")
+}
+
+// UpdateProfile 按需更新个人简介与头像地址（自动裁剪首尾空白字符）
+func (as *AccountService) UpdateProfile(ctx context.Context, accountID uint, req *UpdateProfileRequest) error {
+	updates := map[string]interface{}{}
+	if req.Bio != "" {
+		updates["bio"] = strings.TrimSpace(req.Bio)
+	}
+	if req.AvatarURL != "" {
+		updates["avatar_url"] = strings.TrimSpace(req.AvatarURL)
+	}
+	if len(updates) == 0 {
+		return errors.New("nothing to update")
+	}
+	return as.accountRepository.UpdateFields(ctx, accountID, updates)
 }

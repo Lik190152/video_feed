@@ -57,3 +57,9 @@ type ChangePasswordRequest struct {
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token"`
 }
+
+// UpdateProfileRequest 是更新个人资料接口 POST /account/updateProfile 收到的 JSON 请求体
+type UpdateProfileRequest struct {
+	AvatarURL string `json:"avatar_url"`
+	Bio       string `json:"bio"`
+}
