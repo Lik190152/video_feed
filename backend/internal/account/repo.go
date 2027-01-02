@@ -82,3 +82,25 @@ func (ar *AccountRepository) RenameWithToken(ctx context.Context, id uint, NewUs
 		return nil
 	})
 }
+
+// ChangePassword 更新指定账号的密码哈希
+func (ar *AccountRepository) ChangePassword(ctx context.Context, id uint, newPassword string) error {
+	if err := ar.db.WithContext(ctx).Model(&Account{}).Where("id = ?", id).Update("password", newPassword).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
+// UpdateToken 仅更新指定账号的 access token（供 refresh 换发新 JWT 时使用）
+func (ar *AccountRepository) UpdateToken(ctx context.Context, id uint, token string) error {
+	return ar.db.WithContext(ctx).Model(&Account{}).Where("id = ?", id).Update("token", token).Error
+}
+
+// FindAll 查询全部账号（原项目在无 Redis 缓存时用于兜底匹配 refresh_token，见风险点 R8）
+func (ar *AccountRepository) FindAll(ctx context.Context) ([]*Account, error) {
+	var accounts []*Account
+	if err := ar.db.WithContext(ctx).Find(&accounts).Error; err != nil {
+		return nil, err
+	}
+	return accounts, nil
+}

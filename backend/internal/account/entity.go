@@ -45,3 +45,15 @@ type LoginResponse struct {
 type RenameRequest struct {
 	NewUsername string `json:"new_username"`
 }
+
+// ChangePasswordRequest 是修改密码接口 POST /account/changePassword 收到的 JSON 请求体
+type ChangePasswordRequest struct {
+	Username    string `json:"username"`
+	OldPassword string `json:"old_password"`
+	NewPassword string `json:"new_password"`
+}
+
+// RefreshRequest 是刷新令牌接口 POST /account/refresh 收到的 JSON 请求体
+type RefreshRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}

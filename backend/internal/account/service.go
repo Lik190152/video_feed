@@ -113,3 +113,51 @@ func (as *AccountService) Rename(ctx context.Context, accountID uint, newUsernam
 	}
 	return token, nil
 }
+
+// ChangePassword 校验旧密码后更新为新密码哈希，并强制登出使旧双 Token 全部作废
+func (as *AccountService) ChangePassword(ctx context.Context, username, oldPassword, newPassword string) error {
+	account, err := as.FindByUsername(ctx, username)
+	if err != nil {
+		return err
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(account.Password), []byte(oldPassword)); err != nil {
+		return err
+	}
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	if err := as.accountRepository.ChangePassword(ctx, account.ID, string(passwordHash)); err != nil {
+		return err
+	}
+	return as.Logout(ctx, account.ID)
+}
+
+// FindAll 查询所有账号
+func (as *AccountService) FindAll(ctx context.Context) ([]*Account, error) {
+	return as.accountRepository.FindAll(ctx)
+}
+
+// RefreshAccessToken 凭有效的 refresh_token 免密换取新的 15 分钟 JWT（M8 接入 Redis 后会优先查缓存）
+func (as *AccountService) RefreshAccessToken(ctx context.Context, refreshToken string) (string, uint, string, error) {
+	if refreshToken == "" {
+		return "", 0, "", errors.New("refresh token is empty")
+	}
+	accounts, err := as.FindAll(ctx)
+	if err != nil {
+		return "", 0, "", err
+	}
+	for _, acc := range accounts {
+		if acc.RefreshToken == refreshToken {
+			newToken, err := auth.GenerateToken(acc.ID, acc.Username)
+			if err != nil {
+				return "", 0, "", err
+			}
+			if err := as.accountRepository.UpdateToken(ctx, acc.ID, newToken); err != nil {
+				return "", 0, "", err
+			}
+			return newToken, acc.ID, acc.Username, nil
+		}
+	}
+	return "", 0, "", errors.New("invalid refresh token")
+}

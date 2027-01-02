@@ -31,8 +31,10 @@ func SetRouter(db *gorm.DB) *gin.Engine {
 	{
 		accountGroup.POST("/register", accountHandler.CreateAccount)
 		accountGroup.POST("/login", accountHandler.Login)
+		accountGroup.POST("/changePassword", accountHandler.ChangePassword)
 		accountGroup.POST("/findByID", accountHandler.FindByID)
 		accountGroup.POST("/findByUsername", accountHandler.FindByUsername)
+		accountGroup.POST("/refresh", accountHandler.Refresh)
 	}
 
 	// 受保护子路由组：继承 /account 前缀，挂载 JWTAuth 中间件（必须带有效 Token 才能进）

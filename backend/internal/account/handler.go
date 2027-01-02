@@ -3,6 +3,7 @@ package account
 import (
 	"errors"
 	"feed_video/internal/apierror"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -153,4 +154,37 @@ func (h *AccountHandler) Rename(c *gin.Context) {
 		return
 	}
 	c.JSON(200, gin.H{"token": token})
+}
+
+// ChangePassword 处理 POST /account/changePassword 请求（公开接口，凭旧密码修改新密码）
+func (h *AccountHandler) ChangePassword(c *gin.Context) {
+	var req ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.accountService.ChangePassword(c.Request.Context(), req.Username, req.OldPassword, req.NewPassword); err != nil {
+		c.JSON(400, gin.H{"error": "unsuccessfully password changed"})
+		return
+	}
+	c.JSON(200, gin.H{"message": "successfully password changed"})
+}
+
+// Refresh 处理 POST /account/refresh 请求（公开接口，凭 refresh_token 换发新 JWT）
+func (h *AccountHandler) Refresh(c *gin.Context) {
+	var req RefreshRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(apierror.ClassifyHTTPStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	newToken, accountID, username, err := h.accountService.RefreshAccessToken(c.Request.Context(), req.RefreshToken)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid refresh token"})
+		return
+	}
+	c.JSON(http.StatusOK, LoginResponse{
+		Token:     newToken,
+		AccountID: accountID,
+		Username:  username,
+	})
 }
