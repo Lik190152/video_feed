@@ -64,3 +64,21 @@ func (ar *AccountRepository) Logout(ctx context.Context, id uint) error {
 	}
 	return nil
 }
+
+// RenameWithToken 在同一个数据库事务中同时更新用户名和新 token（任一步失败自动回滚）
+func (ar *AccountRepository) RenameWithToken(ctx context.Context, id uint, NewUsername string, token string) error {
+	return ar.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// 注意：事务内部必须使用 tx，不能用 ar.db
+		result := tx.Model(&Account{}).Where("id = ?", id).Update("username", NewUsername)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		if err := tx.Model(&Account{}).Where("id = ?", id).Update("token", token).Error; err != nil {
+			return err
+		}
+		return nil
+	})
+}

@@ -2,15 +2,24 @@ package account
 
 import (
 	"context"
+	"errors"
 	"feed_video/internal/auth"
 
+	"github.com/go-sql-driver/mysql"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 // （业务逻辑层），负责密码加密、业务规则
 type AccountService struct {
 	accountRepository *AccountRepository
 }
+
+// 改名业务的哨兵错误，供 handler 用 errors.Is 区分不同 HTTP 状态码
+var (
+	ErrUsernameTaken       = errors.New("username already exists")
+	ErrNewUsernameRequired = errors.New("new_username is required")
+)
 
 // NewAccountService 创建 service 实例，把仓库 repo 注入进来（依赖注入）
 func NewAccountService(accountRepository *AccountRepository) *AccountService {
@@ -77,4 +86,30 @@ func (as *AccountService) Logout(ctx context.Context, accountID uint) error {
 		return nil
 	}
 	return as.accountRepository.Logout(ctx, account.ID)
+}
+
+// Rename 修改用户名并签发包含新用户名的 JWT，旧 Token 自动失效
+func (as *AccountService) Rename(ctx context.Context, accountID uint, newUsername string) (string, error) {
+	if newUsername == "" {
+		return "", ErrNewUsernameRequired
+	}
+
+	// 1. 先用新用户名签发新的 JWT
+	token, err := auth.GenerateToken(accountID, newUsername)
+	if err != nil {
+		return "", err
+	}
+
+	// 2. 在事务中同时改名并覆盖新 Token；若触发 MySQL 1062 唯一键冲突则翻译为 ErrUsernameTaken
+	if err := as.accountRepository.RenameWithToken(ctx, accountID, newUsername, token); err != nil {
+		var mysqlErr *mysql.MySQLError
+		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+			return "", ErrUsernameTaken
+		}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return "", err
+		}
+		return "", err
+	}
+	return token, nil
 }

@@ -40,3 +40,8 @@ type LoginResponse struct {
 	AccountID    uint   `json:"account_id"`
 	Username     string `json:"username"`
 }
+
+// RenameRequest 是改名接口 POST /account/rename 收到的 JSON 请求体
+type RenameRequest struct {
+	NewUsername string `json:"new_username"`
+}
